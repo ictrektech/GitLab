@@ -129,8 +129,7 @@ After every affected profile image is published and recorded in Feishu, run loca
 The script requires a clean checkout, bumps `ictrek.app/VERSION`, and pushes only the
 `vos-gitlab-v<version>` trigger tag. GitHub Actions builds and checks the package, creates
 public release `v<version>`, and publishes it to the VOS App Store. Reuse unchanged images
-for packaging-only releases. Configure `FEISHU_APP_ID`, `FEISHU_APP_SECRET`, `APPSTORE_IP`,
-and `APPSTORE_TOKEN` as repository Actions secrets. Verify the workflow and publication
+for packaging-only releases. Configure `FEISHU_APP_ID` and `FEISHU_APP_SECRET` for packaging. Verify the workflow and publication
 results before considering a release complete. The workflow's manual retry accepts an
 existing published version and verifies its artifact digest before retrying App Store upload.
 
@@ -249,3 +248,19 @@ only when the language changes. Chinese and English follow VOS; login and accoun
 
 Navigation exposes one root page, Code collaboration, directly under the VOS-provided
 GitLab application group. Packaging rejects a duplicate application-name group.
+
+## VOS App Store publishing
+
+In GitHub Settings → Environments, restrict `vos-appstore` to branch `main`
+and tags matching `vos-gitlab-v*`. Set these environment secrets before releasing.
+
+- `VOS_APPSTORE_URL` — ask the asset manager operator for the origin serving
+  `apps-prod`. Use only the scheme, host and port. Prefer HTTPS because HTTP
+  exposes the temporary store session in transit.
+- `VOS_CONSOLE_USERNAME` and `VOS_CONSOLE_PASSWORD` — use a Console account
+  from `console.ictrek.com` authorized to publish to `apps-prod`.
+
+Keep `FEISHU_APP_ID` and `FEISHU_APP_SECRET` available to the packaging job.
+The separate store job checks the GitHub asset digest, signs in through
+Console OIDC and uploads directly to the asset manager API. Check that
+`com.ictrek.gitlab` appears on the stable channel and the downloaded package matches.
